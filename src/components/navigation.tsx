@@ -80,7 +80,8 @@ export function Navigation() {
   }
 
   function handleProfileClick() {
-    router.push(user?.slug ? `/members/${user.slug}` : "/member/dashboard");
+    const profilePath = user?.slug || (user?.exists && user.userId);
+    router.push(profilePath ? `/members/${profilePath}` : "/member/dashboard");
     setIsProfileOpen(false);
     setIsMobileMenuOpen(false);
   }

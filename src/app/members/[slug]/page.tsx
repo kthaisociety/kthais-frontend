@@ -331,17 +331,6 @@ function CompleteMark({ show }: { show: boolean }) {
   return <Check className="h-3.5 w-3.5 text-secondary-gray" aria-label="Complete" />;
 }
 
-function focusProfileSection(id: string) {
-  const node = document.getElementById(id);
-  if (!node) return;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-  const fields = [...node.querySelectorAll<HTMLElement>("input, textarea, select")];
-  const empty = fields.find((field) => "value" in field && typeof field.value === "string" && !field.value.trim());
-  const target = empty ?? fields[0] ?? node.querySelector<HTMLElement>("button");
-  window.setTimeout(() => target?.focus({ preventScroll: true }), reduce ? 0 : 350);
-}
-
 export default function MemberPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const isPreview = slug === "preview";
@@ -405,7 +394,7 @@ export default function MemberPage({ params }: { params: Promise<{ slug: string 
     ctx.font = "bold 200px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(profile.firstName.toUpperCase(), canvas.width / 2, canvas.height * 0.32);
+    ctx.fillText(profile.firstName.toUpperCase(), canvas.width / 2, canvas.height * 0.42);
 
     const dataUrl = canvas.toDataURL("image/png");
     requestAnimationFrame(() => setTextMask(dataUrl));
@@ -663,18 +652,14 @@ export default function MemberPage({ params }: { params: Promise<{ slug: string 
     return typeof value === "string" ? value : "";
   }
 
-  const showGetToKnowMe =
-    CURRENTLY_FIELDS.some((field) => currentlyValue(field.key)) ||
-    Boolean(touches.askMeAbout.trim() || touches.outsideStudies.trim()) ||
-    Boolean(song) ||
-    editing;
+  const hasCurrently = CURRENTLY_FIELDS.some((field) => currentlyValue(field.key).trim());
+  const hasPrompts = Boolean(touches.askMeAbout.trim() || touches.outsideStudies.trim());
   const completion = editing && draft
     ? profileCompletion(draft, { otherProgramme })
     : [];
   const completionPercent = completion.length
     ? Math.round((completion.filter((section) => section.done).length / completion.length) * 100)
     : 0;
-  const nextSection = completion.find((section) => !section.done);
   const sectionDone = (id: string) => completion.some((section) => section.id === id && section.done);
 
   const avatar = (
@@ -872,17 +857,6 @@ export default function MemberPage({ params }: { params: Promise<{ slug: string 
                     style={{ width: `${completionPercent}%` }}
                   />
                 </div>
-                {nextSection ? (
-                  <button
-                    type="button"
-                    onClick={() => focusProfileSection(nextSection.id)}
-                    className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-medium text-white"
-                  >
-                    Next: {nextSection.label}
-                  </button>
-                ) : (
-                  <p className="shrink-0 text-xs text-secondary-gray">Ready to save</p>
-                )}
               </div>
             </div>
           ) : null}
@@ -893,8 +867,8 @@ export default function MemberPage({ params }: { params: Promise<{ slug: string 
             </div>
           ) : null}
 
-          <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_20rem]">
-            <div className="space-y-8">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+            <div className="space-y-8 lg:col-span-2">
               {editing && draft ? (
                 <div id="profile-name" className="scroll-mt-32 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Input value={draft.firstName} onChange={(e) => updateDraft("firstName", e.target.value)} placeholder="First name" aria-label="First name" />
@@ -902,87 +876,87 @@ export default function MemberPage({ params }: { params: Promise<{ slug: string 
                 </div>
               ) : null}
               {(profile.aboutMe || editing) && (
-                <div id="profile-bio" className="scroll-mt-32">
-                  <h3 className="mb-3 flex items-center gap-2 text-lg font-medium text-secondary-black">
-                    About
-                    <CompleteMark show={sectionDone("profile-bio")} />
-                  </h3>
-                  {editing && draft ? (
-                    <Textarea value={draft.aboutMe} onChange={(e) => updateDraft("aboutMe", e.target.value)} placeholder="Write a short bio" className="min-h-28 font-serif" />
-                  ) : (
+                <>
+                  <Separator />
+                  <div id="profile-bio" className="scroll-mt-32">
+                    <h3 className="mb-3 flex items-center gap-2 text-lg font-medium text-secondary-black">
+                      About
+                      <CompleteMark show={sectionDone("profile-bio")} />
+                    </h3>
+                    {editing && draft ? (
+                      <Textarea value={draft.aboutMe} onChange={(e) => updateDraft("aboutMe", e.target.value)} placeholder="Write a short bio" className="min-h-28 font-serif" />
+                    ) : (
                     <p className="text-secondary-black/80 leading-relaxed font-serif">{profile.aboutMe}</p>
-                  )}
+                    )}
                   </div>
+                </>
               )}
 
-              {showGetToKnowMe ? (
+              {hasCurrently || editing ? (
+                <>
+                  <Separator />
+                  <div id="profile-currently" className={`scroll-mt-32 space-y-3 ${editing && draft ? "" : "border-l-2 border-primary pl-4"}`}>
+                    <h4 className={`flex items-center gap-2 text-xs font-mono uppercase tracking-widest ${editing && draft ? "text-secondary-gray" : "text-primary"}`}>
+                      Currently
+                      <CompleteMark show={sectionDone("profile-currently")} />
+                    </h4>
+                    {editing && draft ? (
+                      <div>
+                        <p className="mb-3 font-serif text-sm text-secondary-gray">Fill in whichever rows apply - leave the rest blank.</p>
+                        <div className="border-y border-secondary-light-gray/70">
+                          {CURRENTLY_FIELDS.map((field) => (
+                            <div key={field.key} className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-4 border-b border-secondary-light-gray/70 py-3 last:border-b-0">
+                              <label htmlFor={`currently-${field.key}`} className="font-serif text-base text-primary">{field.label}:</label>
+                              <input
+                                id={`currently-${field.key}`}
+                                value={draft[field.key]}
+                                maxLength={80}
+                                placeholder={field.placeholder}
+                                onChange={(e) => updateDraft(field.key, e.target.value)}
+                                className="w-full bg-transparent font-serif text-base leading-relaxed text-secondary-black/80 outline-none placeholder:text-secondary-gray/70"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {CURRENTLY_FIELDS.map((field) => {
+                          const value = currentlyValue(field.key).trim();
+                          if (!value) return null;
+                          return (
+                            <p key={field.key} className="font-serif leading-relaxed text-secondary-black/80">
+                              <span className="text-primary">{field.label}</span> {value}
+                            </p>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : null}
+
+              {hasPrompts || editing ? (
                 <>
                   <Separator />
                   <div className="space-y-5">
-                    {CURRENTLY_FIELDS.some((field) => currentlyValue(field.key)) || editing ? (
-                      <div id="profile-currently" className={`scroll-mt-32 space-y-3 ${editing && draft ? "" : "border-l-2 border-primary pl-4"}`}>
-                        <h4 className={`flex items-center gap-2 text-xs font-mono uppercase tracking-widest ${editing && draft ? "text-secondary-gray" : "text-primary"}`}>
-                          Currently
-                          <CompleteMark show={sectionDone("profile-currently")} />
-                        </h4>
-                        {editing && draft ? (
-                  <div>
-                            <p className="mb-3 font-serif text-sm text-secondary-gray">Fill in whichever rows apply - leave the rest blank.</p>
-                            <div className="border-y border-secondary-light-gray/70">
-                              {CURRENTLY_FIELDS.map((field) => (
-                                <div key={field.key} className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-4 border-b border-secondary-light-gray/70 py-3 last:border-b-0">
-                                  <label htmlFor={`currently-${field.key}`} className="font-serif text-base text-primary">{field.label}:</label>
-                                  <input
-                                    id={`currently-${field.key}`}
-                                    value={draft[field.key]}
-                                    maxLength={80}
-                                    placeholder={field.placeholder}
-                                    onChange={(e) => updateDraft(field.key, e.target.value)}
-                                    className="w-full bg-transparent font-serif text-base leading-relaxed text-secondary-black/80 outline-none placeholder:text-secondary-gray/70"
-                                  />
-                                </div>
-                              ))}
-                            </div>
+                    <h3 className="text-lg font-medium text-secondary-black">Get to know me</h3>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {PROMPT_FIELDS.map((field) => {
+                        const value = (editing && draft ? draft[field.key] : touches[field.key]).trim();
+                        if (!value && !editing) return null;
+                        return (
+                          <div key={field.key} className="rounded-2xl border border-secondary-light-gray/70 bg-white px-5 py-4">
+                            <p className="text-sm text-primary">{field.label}</p>
+                            {editing && draft ? (
+                              <Textarea value={draft[field.key]} onChange={(e) => updateDraft(field.key, e.target.value)} aria-label={field.label} className="mt-2 min-h-16 resize-none border-0 bg-transparent p-0 font-serif text-lg leading-relaxed shadow-none focus-visible:ring-0" />
+                            ) : (
+                              <p className="mt-2 font-serif text-lg leading-relaxed text-secondary-black/80">{value}</p>
+                            )}
                           </div>
-                        ) : (
-                          <div className="space-y-1.5">
-                            {CURRENTLY_FIELDS.map((field) => {
-                              const value = currentlyValue(field.key);
-                              if (!value) return null;
-                              return (
-                                <p key={field.key} className="font-serif leading-relaxed text-secondary-black/80">
-                                  <span className="text-primary">{field.label}</span> {value}
-                                </p>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    ) : null}
-                    {editing || touches.askMeAbout.trim() || touches.outsideStudies.trim() ? (
-                      <>
-                        <Separator />
-                        <div className="space-y-5">
-                          <h3 className="text-lg font-medium text-secondary-black">Get to know me</h3>
-                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            {PROMPT_FIELDS.map((field) => {
-                              const value = (editing && draft ? draft[field.key] : touches[field.key]).trim();
-                              if (!value && !editing) return null;
-                              return (
-                                <div key={field.key} className="rounded-2xl border border-secondary-light-gray/70 bg-white px-5 py-4">
-                                  <p className="text-sm text-primary">{field.label}</p>
-                                  {editing && draft ? (
-                                    <Textarea value={draft[field.key]} onChange={(e) => updateDraft(field.key, e.target.value)} aria-label={field.label} className="mt-2 min-h-16 resize-none border-0 bg-transparent p-0 font-serif text-lg leading-relaxed shadow-none focus-visible:ring-0" />
-                                  ) : (
-                                    <p className="mt-2 font-serif text-lg leading-relaxed text-secondary-black/80">{value}</p>
-                                )}
-                              </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </>
-                    ) : null}
+                        );
+                      })}
+                    </div>
                   </div>
                 </>
               ) : null}

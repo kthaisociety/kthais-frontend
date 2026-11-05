@@ -15,10 +15,12 @@ export default function MemberDashboardPage() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const [dashboardTextMask, setDashboardTextMask] = useState<string | undefined>();
 
+  const profilePath = user?.slug || (user?.exists && user.userId) || "";
+
   useEffect(() => {
-    if (authLoading || !isAuthenticated || !user?.slug) return;
-    router.replace(`/members/${user.slug}`);
-  }, [authLoading, isAuthenticated, router, user?.slug]);
+    if (authLoading || !isAuthenticated || !profilePath) return;
+    router.replace(`/members/${profilePath}`);
+  }, [authLoading, isAuthenticated, profilePath, router]);
 
   useEffect(() => {
     const canvas = document.createElement("canvas");
@@ -39,7 +41,7 @@ export default function MemberDashboardPage() {
     requestAnimationFrame(() => setDashboardTextMask(dataUrl));
   }, []);
 
-  if (authLoading || (isAuthenticated && user?.slug)) {
+  if (authLoading || (isAuthenticated && profilePath)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
