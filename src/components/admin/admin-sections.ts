@@ -3,6 +3,7 @@ import {
   Building2,
   FileText,
   FolderKanban,
+  Handshake,
   LayoutDashboard,
   Users,
   type LucideIcon,
@@ -21,6 +22,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { label: "Members", href: "/member/admin/members", icon: Users },
   { label: "Applications", href: "/member/admin/applications", icon: FileText },
   { label: "Companies", href: "/member/admin/companies", icon: Building2 },
+  { label: "Sponsors", href: "/member/admin/sponsors", icon: Handshake },
   { label: "Jobs", href: "/member/admin/jobs", icon: Briefcase },
   { label: "Projects", href: "/member/admin/projects", icon: FolderKanban },
 ];
