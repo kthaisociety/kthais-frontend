@@ -1,22 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { ExternalLink } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
-import {
-  sponsorLogoUrl,
-  SPONSOR_TIER_LABELS,
-  type Sponsor,
-} from "@/hooks/sponsors";
+import { sponsorLogoUrl, type Sponsor } from "@/hooks/sponsors";
 
 const cardFocus =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
@@ -46,29 +33,77 @@ function LogoBox({
   );
 }
 
-/** The main partner: one wide card that opens the details card. */
+/** The main partner's own page (src/app/partners/main-partner). */
+const MAIN_PARTNER_PATH = "/partners/main-partner";
+
+/** Whether a card's logo sits in a light grey box or straight on the card. */
+export type SponsorLogoBackground = "grey" | "none";
+
+// Without the box the logo area is shorter (2:1, not 3:2), since there's no frame to fill.
+const LOGO_BACKGROUND: Record<SponsorLogoBackground, string> = {
+  grey: "border-0 bg-neutral-50",
+  none: "aspect-[2/1] border-0 bg-transparent",
+};
+
+/**
+ * How a card marks new activity:
+ * - mark: "(!)", in the serif of the header's "(Our)"
+ * - count: the number of new things, e.g. "(2)"
+ * - dot: a small brand-blue dot
+ */
+export type NewActivityBadgeStyle = "mark" | "count" | "dot";
+
+/** Marks a card whose sponsor has an upcoming event or an open job. Screen readers get cardLabel instead. */
+function NewActivityBadge({ sponsor, badgeStyle }: { sponsor: Sponsor; badgeStyle: NewActivityBadgeStyle }) {
+  if (badgeStyle === "dot") {
+    return (
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-4 top-4 z-10 h-3 w-3 rounded-full bg-primary ring-4 ring-primary/15 md:right-5 md:top-5"
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute right-3 top-2 z-10 font-times text-2xl leading-none text-primary tabular-nums md:right-4 md:top-3"
+    >
+      ({badgeStyle === "count" ? sponsor.newActivityCount : "!"})
+    </span>
+  );
+}
+
+/** The card's accessible name, with the new activity count if any. */
+function cardLabel(sponsor: Sponsor) {
+  if (!sponsor.newActivity) return `More about ${sponsor.name}`;
+  return `More about ${sponsor.name} (${sponsor.newActivityCount} new)`;
+}
+
+/** The main partner: one wide card linking to its own page. */
 export function MainPartnerCard({
   sponsor,
-  onShowDetails,
+  badgeStyle = "mark",
+  logoBackground = "grey",
 }: {
   sponsor: Sponsor;
-  onShowDetails: (sponsor: Sponsor) => void;
+  badgeStyle?: NewActivityBadgeStyle;
+  logoBackground?: SponsorLogoBackground;
 }) {
   return (
-    <button
-      type="button"
-      onClick={() => onShowDetails(sponsor)}
-      aria-label={`More about ${sponsor.name}`}
+    <Link
+      href={MAIN_PARTNER_PATH}
+      aria-label={cardLabel(sponsor)}
       className={cn(
-        "group grid w-full cursor-pointer items-center gap-6 rounded-3xl border bg-white p-4 text-left transition-shadow hover:shadow-lg md:grid-cols-2 md:gap-12 md:p-6",
+        "group relative grid w-full cursor-pointer items-center gap-6 rounded-3xl border bg-white p-4 text-left transition-shadow hover:shadow-lg md:grid-cols-2 md:gap-12 md:p-6",
         cardFocus,
       )}
     >
+      {sponsor.newActivity && <NewActivityBadge sponsor={sponsor} badgeStyle={badgeStyle} />}
       <LogoBox
         sponsor={sponsor}
         sizes="(min-width: 768px) 50vw, 100vw"
         padding="p-10 md:p-14"
-        className="border-0 bg-neutral-50"
+        className={LOGO_BACKGROUND[logoBackground]}
       />
       <div className="pb-2 md:pb-0 md:pr-6">
         <h3 className="font-arial text-3xl font-bold tracking-tight text-secondary-black md:text-4xl">
@@ -83,7 +118,7 @@ export function MainPartnerCard({
           Read more
         </span>
       </div>
-    </button>
+    </Link>
   );
 }
 
@@ -92,28 +127,33 @@ export function SponsorCard({
   sponsor,
   size,
   onShowDetails,
+  badgeStyle = "mark",
+  logoBackground = "grey",
 }: {
   sponsor: Sponsor;
   size: "lg" | "md";
   onShowDetails: (sponsor: Sponsor) => void;
+  badgeStyle?: NewActivityBadgeStyle;
+  logoBackground?: SponsorLogoBackground;
 }) {
   const large = size === "lg";
   return (
     <button
       type="button"
       onClick={() => onShowDetails(sponsor)}
-      aria-label={`More about ${sponsor.name}`}
+      aria-label={cardLabel(sponsor)}
       className={cn(
-        "flex h-full w-full cursor-pointer flex-col rounded-2xl border bg-white text-left transition-shadow hover:shadow-md",
+        "relative flex h-full w-full cursor-pointer flex-col rounded-2xl border bg-white text-left transition-shadow hover:shadow-md",
         large ? "gap-5 p-4" : "gap-3 p-3",
         cardFocus,
       )}
     >
+      {sponsor.newActivity && <NewActivityBadge sponsor={sponsor} badgeStyle={badgeStyle} />}
       <LogoBox
         sponsor={sponsor}
         sizes={large ? "(min-width: 768px) 33vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
         padding={large ? "p-8" : "p-5"}
-        className="border-0 bg-neutral-50"
+        className={LOGO_BACKGROUND[logoBackground]}
       />
       <div className={large ? "px-2 pb-2" : "px-1 pb-1"}>
         <h3
@@ -220,60 +260,5 @@ export function SupporterLogo({
     >
       {logo}
     </a>
-  );
-}
-
-/** The details card opened from main partner, partner and sponsor cards. */
-export function SponsorDetailsDialog({
-  sponsor,
-  onClose,
-}: {
-  sponsor: Sponsor | null;
-  onClose: () => void;
-}) {
-  return (
-    <Dialog open={!!sponsor} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-lg">
-        {sponsor && (
-          <>
-            <div className="relative aspect-[3/2] w-full rounded-xl border bg-white">
-              <Image
-                src={sponsorLogoUrl(sponsor)}
-                alt={`${sponsor.name} logo`}
-                fill
-                sizes="(min-width: 640px) 512px, 100vw"
-                className="object-contain p-10"
-                unoptimized
-              />
-            </div>
-            <DialogHeader>
-              <p className="text-sm font-medium text-primary">
-                {SPONSOR_TIER_LABELS[sponsor.tier]}
-              </p>
-              <DialogTitle className="text-2xl tracking-tight">{sponsor.name}</DialogTitle>
-              {sponsor.description ? (
-                <DialogDescription className="whitespace-pre-line text-base leading-relaxed">
-                  {sponsor.description}
-                </DialogDescription>
-              ) : (
-                <DialogDescription className="sr-only">
-                  About {sponsor.name}
-                </DialogDescription>
-              )}
-            </DialogHeader>
-            {sponsor.websiteUrl && (
-              <DialogFooter>
-                <Button asChild>
-                  <a href={sponsor.websiteUrl} target="_blank" rel="noopener noreferrer">
-                    Visit website
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                </Button>
-              </DialogFooter>
-            )}
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
   );
 }

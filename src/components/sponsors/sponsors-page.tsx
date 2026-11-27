@@ -10,9 +10,14 @@ import { createTiledMask, createWordMask } from "@/components/sponsors/ascii-mas
 import {
   MainPartnerCard,
   SponsorCard,
-  SponsorDetailsDialog,
   SupporterLogo,
+  type NewActivityBadgeStyle,
+  type SponsorLogoBackground,
 } from "@/components/sponsors/sponsor-cards";
+import {
+  SponsorDetailsDialog,
+  type SponsorActivityLayout,
+} from "@/components/sponsors/sponsor-details-dialog";
 import {
   useSponsors,
   SPONSOR_TIER_PLURALS,
@@ -169,8 +174,17 @@ function LoadingState({ onBlue }: { onBlue: boolean }) {
 
 export function SponsorsPage({
   background = "white",
+  activityLayout = "slides",
+  badgeStyle = "mark",
+  logoBackground = "grey",
 }: {
   background?: SponsorPageBackground;
+  /** How the details card shows events and jobs; see SponsorDetailsDialog. */
+  activityLayout?: SponsorActivityLayout;
+  /** How cards mark new activity; see NewActivityBadgeStyle. */
+  badgeStyle?: NewActivityBadgeStyle;
+  /** Whether card logos sit in a grey box; see SponsorLogoBackground. */
+  logoBackground?: SponsorLogoBackground;
 } = {}) {
   const onBlue = background === "blue";
   const [masks, setMasks] = useState<{ word?: string; tiled?: string }>({});
@@ -214,8 +228,12 @@ export function SponsorsPage({
       {tiers && (
         <div className="space-y-16">
           {tiers.main_partner[0] && (
-            <TierSection title="In partnership with" onBlue={onBlue}>
-              <MainPartnerCard sponsor={tiers.main_partner[0]} onShowDetails={setSelected} />
+            <TierSection title={SPONSOR_TIER_PLURALS.main_partner} onBlue={onBlue}>
+              <MainPartnerCard
+                sponsor={tiers.main_partner[0]}
+                badgeStyle={badgeStyle}
+                logoBackground={logoBackground}
+              />
             </TierSection>
           )}
 
@@ -224,7 +242,7 @@ export function SponsorsPage({
               <ul className="flex flex-wrap justify-center gap-6">
                 {tiers.partner.map((sponsor) => (
                   <li key={sponsor.id} className={PARTNER_WIDTH}>
-                    <SponsorCard sponsor={sponsor} size="lg" onShowDetails={setSelected} />
+                    <SponsorCard sponsor={sponsor} size="lg" onShowDetails={setSelected} badgeStyle={badgeStyle} logoBackground={logoBackground} />
                   </li>
                 ))}
               </ul>
@@ -236,7 +254,7 @@ export function SponsorsPage({
               <ul className="flex flex-wrap justify-center gap-4">
                 {tiers.sponsor.map((sponsor) => (
                   <li key={sponsor.id} className={SPONSOR_WIDTH}>
-                    <SponsorCard sponsor={sponsor} size="md" onShowDetails={setSelected} />
+                    <SponsorCard sponsor={sponsor} size="md" onShowDetails={setSelected} badgeStyle={badgeStyle} logoBackground={logoBackground} />
                   </li>
                 ))}
               </ul>
@@ -271,7 +289,11 @@ export function SponsorsPage({
         </Button>
       </div>
 
-      <SponsorDetailsDialog sponsor={selected} onClose={() => setSelected(null)} />
+      <SponsorDetailsDialog
+        sponsor={selected}
+        onClose={() => setSelected(null)}
+        activityLayout={activityLayout}
+      />
     </>
   );
 

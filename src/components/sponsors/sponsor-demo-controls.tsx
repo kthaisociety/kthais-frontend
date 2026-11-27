@@ -11,12 +11,23 @@ import {
   SponsorsPage,
   type SponsorPageBackground,
 } from "@/components/sponsors/sponsors-page";
+import type { SponsorActivityLayout } from "@/components/sponsors/sponsor-details-dialog";
+import type { NewActivityBadgeStyle, SponsorLogoBackground } from "@/components/sponsors/sponsor-cards";
 
 type DemoOptions = {
   background: SponsorPageBackground;
+  activityLayout: SponsorActivityLayout;
+  badgeStyle: NewActivityBadgeStyle;
+  logoBackground: SponsorLogoBackground;
 };
 
-const DEFAULT_OPTIONS: DemoOptions = { background: "white" };
+const DEFAULT_OPTIONS: DemoOptions = {
+  background: "white",
+  activityLayout: "slides",
+  badgeStyle: "mark",
+  logoBackground: "grey",
+};
+const BADGE_STYLES: NewActivityBadgeStyle[] = ["mark", "count", "dot"];
 
 function Choice<T extends string>({
   label,
@@ -99,6 +110,34 @@ function DemoPanel({
               ]}
               onChange={(v) => set("background", v)}
             />
+            <Choice
+              label="Events and jobs"
+              value={options.activityLayout}
+              options={[
+                { value: "slides", label: "Slides" },
+                { value: "cards", label: "Cards" },
+              ]}
+              onChange={(v) => set("activityLayout", v)}
+            />
+            <Choice
+              label="New activity"
+              value={options.badgeStyle}
+              options={[
+                { value: "mark", label: "(!)" },
+                { value: "count", label: "(2)" },
+                { value: "dot", label: "Dot" },
+              ]}
+              onChange={(v) => set("badgeStyle", v)}
+            />
+            <Choice
+              label="Logo box"
+              value={options.logoBackground}
+              options={[
+                { value: "grey", label: "Grey" },
+                { value: "none", label: "None" },
+              ]}
+              onChange={(v) => set("logoBackground", v)}
+            />
           </div>
         )}
       </div>
@@ -110,19 +149,33 @@ function DemoPanel({
 export function SponsorsPageDemo() {
   const [options, setOptions] = useState<DemoOptions>(DEFAULT_OPTIONS);
 
-  // ?background=blue opens the page with that option already picked, handy
-  // for sharing a link to one version.
+  // ?background=blue, ?activity=cards, ?badge=count|dot and ?logobox=none
+  // open the page with those options already picked, handy for sharing a
+  // link to one version.
   useEffect(() => {
-    const background = new URLSearchParams(window.location.search).get("background");
-    if (background === "blue" || background === "white") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setOptions((current) => ({ ...current, background }));
-    }
+    const params = new URLSearchParams(window.location.search);
+    const background = params.get("background");
+    const activity = params.get("activity");
+    const badge = params.get("badge") as NewActivityBadgeStyle | null;
+    const logoBox = params.get("logobox");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOptions((current) => ({
+      ...current,
+      ...(background === "blue" || background === "white" ? { background } : {}),
+      ...(activity === "slides" || activity === "cards" ? { activityLayout: activity } : {}),
+      ...(badge && BADGE_STYLES.includes(badge) ? { badgeStyle: badge } : {}),
+      ...(logoBox === "grey" || logoBox === "none" ? { logoBackground: logoBox } : {}),
+    }));
   }, []);
 
   return (
     <>
-      <SponsorsPage background={options.background} />
+      <SponsorsPage
+        background={options.background}
+        activityLayout={options.activityLayout}
+        badgeStyle={options.badgeStyle}
+        logoBackground={options.logoBackground}
+      />
       <DemoPanel options={options} onChange={setOptions} />
     </>
   );

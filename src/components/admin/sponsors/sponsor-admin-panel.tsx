@@ -36,6 +36,8 @@ import {
 } from "@/hooks/sponsors";
 import { AdminFormSheet } from "@/components/admin/admin-form-sheet";
 import { SponsorForm } from "@/components/admin/sponsors/sponsor-form";
+import { SponsorEventsEditor } from "@/components/admin/sponsors/sponsor-events-editor";
+import { useCompanies } from "@/hooks/companies";
 
 function sameIds(a: string[], b: Sponsor[]) {
   if (a.length !== b.length) return false;
@@ -60,8 +62,37 @@ const EMPTY_TIER_TEXT: Record<SponsorTier, string> = {
   supporter: "No supporters yet.",
 };
 
+function plural(n: number, one: string, many: string) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** Events, open jobs and the new activity mark, for sponsors with a card (not supporters). */
+function ActivitySummary({ sponsor, companyName }: { sponsor: Sponsor; companyName?: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+      <Badge variant="secondary">{plural(sponsor.eventCount, "event", "events")}</Badge>
+      {sponsor.companyId ? (
+        <Badge variant="secondary" title={companyName ? `Jobs from ${companyName}` : undefined}>
+          {plural(sponsor.openJobCount, "open job", "open jobs")}
+          {companyName ? ` · ${companyName}` : ""}
+        </Badge>
+      ) : (
+        <Badge variant="outline" className="text-muted-foreground">
+          No company linked
+        </Badge>
+      )}
+      {sponsor.newActivity && <Badge>New activity</Badge>}
+    </div>
+  );
+}
+
 export function SponsorAdminPanel() {
   const { data: sponsors, isLoading, isError } = useSponsors();
+  const { companies } = useCompanies();
+  const companyNames = useMemo(
+    () => new Map(companies.map((c) => [c.id, c.name])),
+    [companies],
+  );
   const { mutate: deleteSponsor, isPending: isDeleting } = useDeleteSponsor();
   const { mutate: saveOrder, isPending: isSavingOrder } = useReorderSponsors();
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -126,7 +157,12 @@ export function SponsorAdminPanel() {
       >
         {editing && (
           // Keyed so switching sponsors starts from that sponsor's values.
-          <SponsorForm key={editing.id} sponsor={editing} onClose={() => setEditing(null)} />
+          <SponsorForm key={editing.id} sponsor={editing} onClose={() => setEditing(null)}>
+            {/* These save on their own, not with "Save changes". */}
+            <div className="border-t pt-6">
+              <SponsorEventsEditor sponsor={editing} />
+            </div>
+          </SponsorForm>
         )}
       </AdminFormSheet>
 
@@ -251,6 +287,14 @@ export function SponsorAdminPanel() {
                                     )}
                                   </p>
                                 )}
+                                {tier !== "supporter" && (
+                                  <ActivitySummary
+                                    sponsor={sponsor}
+                                    companyName={
+                                      sponsor.companyId ? companyNames.get(sponsor.companyId) : undefined
+                                    }
+                                  />
+                                )}
                               </div>
                             </div>
 
@@ -279,9 +323,10 @@ export function SponsorAdminPanel() {
                                   <AlertDialogHeader>
                                     <AlertDialogTitle>Remove {sponsor.name}?</AlertDialogTitle>
                                     <AlertDialogDescription>
-                                      <strong>{sponsor.name}</strong> and its logo will be
-                                      removed from the partners page right away. To show them
-                                      again, add them as a new sponsor.
+                                      <strong>{sponsor.name}</strong> will be removed from the
+                                      sponsors page right away, along with its logo, linked
+                                      events and event photos. To show them again, add them as
+                                      a new sponsor.
                                     </AlertDialogDescription>
                                   </AlertDialogHeader>
                                   <AlertDialogFooter>
