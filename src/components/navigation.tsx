@@ -22,6 +22,7 @@ export function Navigation() {
   const { isAuthenticated, user, logout } = useAuth();
   const showApplyCta = useShowApplyCta();
   const router = useRouter();
+  const isAdmin = !!user?.roles?.includes("admin");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -233,6 +234,15 @@ export function Navigation() {
         >
           Newsletter
         </Link>
+        {/* Admins only while the partners page is being worked on. */}
+        {isAdmin && (
+          <Link
+            href="/partners"
+            className="text-md font-medium text-foreground/80 hover:text-foreground transition-colors"
+          >
+            Partners
+          </Link>
+        )}
         {renderAuthDropdown()}
         {showApplyCta && (
           <Button asChild>
@@ -302,6 +312,16 @@ export function Navigation() {
               >
                 Newsletter
               </Link>
+              {/* Admins only while the partners page is being worked on. */}
+              {isAdmin && (
+                <Link
+                  href="/partners"
+                  className="block py-3 text-base text-foreground/70 hover:text-foreground"
+                  onClick={handleMobileLinkClick}
+                >
+                  Partners
+                </Link>
+              )}
               {!isAuthenticated && (
                 <Link
                   href="mailto:contact@kthais.com"
