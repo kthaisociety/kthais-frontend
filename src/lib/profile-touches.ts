@@ -104,6 +104,7 @@ const PREVIEW_DRAFT_KEY = "profilePreviewDraft:v1";
 export interface PreviewDraft {
   firstName: string;
   lastName: string;
+  email: string;
   university: string;
   programme: string;
   graduationYear: string;
