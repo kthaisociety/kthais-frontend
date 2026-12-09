@@ -532,6 +532,7 @@ export default function MemberPage({ params }: { params: Promise<{ slug: string 
       songImage: current.songImage.trim(),
       songHref: current.songHref.trim(),
     };
+    const savedEmail = current.email.trim() || user.email;
     const previousTeams = savedDraft.current?.teamHistory ?? [];
     const nextIds = new Set(current.teamHistory.map((entry) => entry.id));
     const previousIds = new Set(previousTeams.map((entry) => entry.id));
@@ -541,7 +542,7 @@ export default function MemberPage({ params }: { params: Promise<{ slug: string 
       await updateProfile.mutateAsync({
         firstName: current.firstName.trim(),
         lastName: current.lastName.trim(),
-        email: current.email.trim() || user.email,
+        email: savedEmail,
         university: current.university.trim(),
         programme: current.programme.trim() || undefined,
         graduationYear: Number.parseInt(current.graduationYear, 10) || undefined,
@@ -580,7 +581,7 @@ export default function MemberPage({ params }: { params: Promise<{ slug: string 
 
       await queryClient.invalidateQueries({ queryKey: ["public-profile", slug] });
       const refreshed = queryClient.getQueryData<PublicProfile>(["public-profile", slug]);
-      const next = refreshed ? draftForMember(refreshed, user.userId) : { ...current };
+      const next = refreshed ? draftForMember(refreshed, user.userId, savedEmail) : { ...current, email: savedEmail };
       savedDraft.current = next;
       draftRef.current = next;
       setDraft(next);
