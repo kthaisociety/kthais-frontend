@@ -18,6 +18,11 @@ import { useTeamMembers, type TeamMember } from "@/hooks/team";
 import { API_URL } from "@/config";
 import { ACADEMIC_YEARS, DEFAULT_ACADEMIC_YEAR } from "@/lib/academic-years";
 
+// Fine monochrome noise, tiled over team photos as film grain.
+const PHOTO_GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>',
+)}")`;
+
 const AnnualReportViewer = dynamic(
   () =>
     import("@/components/about/annual-report-viewer").then(
@@ -386,10 +391,15 @@ export default function AboutPage() {
                               alt={`${member.firstName} ${member.lastName}`}
                               fill
                               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                              className="object-cover grayscale saturate-0 contrast-110 group-hover:grayscale-0 group-hover:saturate-100 group-hover:contrast-100 transition-all duration-500"
+                              className="object-cover"
                               unoptimized
                             />
-                            <div className="absolute inset-0 bg-primary/35 mix-blend-multiply group-hover:opacity-0 transition-opacity duration-500" />
+                            {/* Film grain: SVG noise blended over the photo. */}
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 opacity-50 mix-blend-overlay"
+                              style={{ backgroundImage: PHOTO_GRAIN, backgroundSize: "160px 160px" }}
+                            />
                           </>
                         ) : (
                           <div className="w-full h-full flex items-center justify-center bg-secondary/20">
