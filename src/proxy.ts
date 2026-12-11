@@ -38,13 +38,16 @@ export async function proxy(req: NextRequest) {
 
   const isDashboard = pathname.startsWith("/member/dashboard");
   const isAdmin = pathname.startsWith("/member/admin");
+  // Admins only while the partners page is being worked on.
+  const isPartners = pathname === "/partners" || pathname.startsWith("/partners/");
 
-  if (!isDashboard && !isAdmin) {
+  if (!isDashboard && !isAdmin && !isPartners) {
     return NextResponse.next();
   }
 
   if (!token) {
-    url.pathname = "/member/login";
+    // A public page for now, not a login page: send visitors home.
+    url.pathname = isPartners ? "/" : "/member/login";
     return NextResponse.redirect(url);
   }
 
@@ -62,7 +65,7 @@ export async function proxy(req: NextRequest) {
       ? rolesRaw.split(",")
       : [];
 
-    if (isAdmin && !roles.includes("admin")) {
+    if ((isAdmin || isPartners) && !roles.includes("admin")) {
       url.pathname = "/"; // Send non-admins away
       return NextResponse.redirect(url);
     }
@@ -100,5 +103,6 @@ export const config = {
     "/member/login/:path*",
     "/member/dashboard/:path*",
     "/member/admin/:path*",
+    "/partners/:path*",
   ],
 };
