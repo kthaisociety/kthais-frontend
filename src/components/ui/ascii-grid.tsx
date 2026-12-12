@@ -353,8 +353,8 @@ export function AsciiGrid({
   }, [color, cellSize, logoSrc, logoPosition, logoScale, enableDripping])
 
   return (
-    <canvas 
-      ref={canvasRef} 
+    <canvas
+      ref={canvasRef}
       className={className}
     />
   )
