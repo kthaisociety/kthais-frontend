@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { cn } from "@/lib/utils"
 
 interface AsciiGridProps {
   className?: string
@@ -356,7 +355,7 @@ export function AsciiGrid({
   return (
     <canvas
       ref={canvasRef}
-      className={cn("pointer-events-none", className)}
+      className={className}
     />
   )
 }

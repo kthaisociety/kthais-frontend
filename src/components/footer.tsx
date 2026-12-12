@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useShowApplyCta } from "@/hooks/applications";
-import { useHydrated } from "@/hooks/use-hydrated";
 
 interface FooterLink {
   label: string;
@@ -47,15 +46,13 @@ const LEGAL_LINKS: FooterLink[] = [
 
 export function Footer() {
   const showApplyCta = useShowApplyCta();
-  const isHydrated = useHydrated();
-  const showApply = isHydrated && showApplyCta;
 
   const navigationLinks: FooterLink[] = [
     { label: "About", href: "/about" },
     { label: "Events", href: "/events" },
     { label: "Projects", href: "/projects" },
     { label: "Job Board", href: "/business/jobs" },
-    ...(showApply ? [{ label: "Apply", href: "/apply" }] : []),
+    ...(showApplyCta ? [{ label: "Apply", href: "/apply" }] : []),
     { label: "Contact", href: "/contact" },
     { label: "Login", href: "/member/login" },
   ];
@@ -111,7 +108,7 @@ export function Footer() {
         <div className="mt-16 pt-8">
           <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
             <p className="text-sm text-foreground/60">
-              © 2026 KTH AI Society. All rights reserved.
+              © {new Date().getFullYear()} KTH AI Society. All rights reserved.
             </p>
             <p className="text-sm text-foreground/60">
               Building the future of AI at KTH

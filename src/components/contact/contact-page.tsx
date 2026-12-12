@@ -18,7 +18,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useSubmitContactMessage } from "@/hooks/contact";
 import { useShowApplyCta } from "@/hooks/applications";
-import { useHydrated } from "@/hooks/use-hydrated";
 import { fieldIsInvalid } from "@/lib/form-field-utils";
 import {
   CONTACT_TEAM_GUIDANCE,
@@ -102,7 +101,7 @@ function OrganisationDetails() {
       <p className="font-mono text-xs uppercase tracking-wider text-white/70">
         Organisation
       </p>
-      <div className="mt-6 grid gap-8 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid gap-8 text-sm sm:grid-cols-2 lg:grid-cols-3">
         <div>
           <p className="font-mono text-xs uppercase tracking-wider text-white/50">
             Name
@@ -131,18 +130,6 @@ function OrganisationDetails() {
             contact@kthais.com
           </a>
         </div>
-        <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-white/50">
-            Banking
-          </p>
-          <p className="mt-2 font-arial leading-relaxed text-white">
-            Bankgiro 000-0000
-            <br />
-            <span className="font-mono text-xs text-white/65">
-              IBAN SE00 0000 0000 0000 0000 0000
-            </span>
-          </p>
-        </div>
       </div>
     </div>
   );
@@ -151,10 +138,8 @@ function OrganisationDetails() {
 export function ContactPage() {
   const [contactTextMask, setContactTextMask] = useState<string | undefined>();
   const [submittedTo, setSubmittedTo] = useState<string | null>(null);
-  const isHydrated = useHydrated();
   const submitContact = useSubmitContactMessage();
   const showApplyCta = useShowApplyCta();
-  const showApply = isHydrated && showApplyCta;
 
   useEffect(() => {
     const dataUrl = createContactAsciiMask();
@@ -170,8 +155,8 @@ export function ContactPage() {
       onSubmit: contactSchema,
     },
     onSubmit: async ({ value }) => {
-      const result = await submitContact.mutateAsync(value);
-      setSubmittedTo(result.team || CONTACT_TEAM_LABELS[value.team]);
+      await submitContact.mutateAsync(value);
+      setSubmittedTo(CONTACT_TEAM_LABELS[value.team]);
       form.reset();
     },
   });
@@ -222,7 +207,7 @@ export function ContactPage() {
                   Business Development
                 </span>{" "}
                 for company collaborations.
-                {showApply ? (
+                {showApplyCta ? (
                   <>
                     {" "}
                     Membership applications go through{" "}
@@ -265,7 +250,9 @@ export function ContactPage() {
                   onSubmit={(event) => {
                     event.preventDefault();
                     event.stopPropagation();
-                    void form.handleSubmit();
+                    void form.handleSubmit().catch(() => {
+                      // Inline alert already shows submitContact.error
+                    });
                   }}
                 >
                   <h2 className="font-arial text-xl font-bold tracking-tight md:text-2xl">
