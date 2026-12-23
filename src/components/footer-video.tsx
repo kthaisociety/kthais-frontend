@@ -12,19 +12,30 @@ export function FooterVideo() {
     const node = containerRef.current;
     if (!node) return;
 
-    const observer = new IntersectionObserver(
+    const preloadObserver = new IntersectionObserver(
       ([entry]) => {
-        const visible = entry.isIntersecting;
-        setIsVisible(visible);
-        if (visible) {
+        if (entry.isIntersecting) {
           setShouldLoad(true);
+          preloadObserver.disconnect();
         }
       },
       { rootMargin: "300px" },
     );
 
-    observer.observe(node);
-    return () => observer.disconnect();
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      const visible = entry.isIntersecting;
+      setIsVisible(visible);
+      if (visible) {
+        setShouldLoad(true);
+      }
+    });
+
+    preloadObserver.observe(node);
+    visibilityObserver.observe(node);
+    return () => {
+      preloadObserver.disconnect();
+      visibilityObserver.disconnect();
+    };
   }, []);
 
   useEffect(() => {
