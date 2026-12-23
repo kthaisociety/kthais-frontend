@@ -412,7 +412,7 @@ export default function AboutPage() {
                           {member.departments.map((department) => (
                             <span
                               key={`${member.profileId}-${department}`}
-                              className="bg-primary backdrop-blur-sm px-2.5 py-1 rounded-2xl text-[10px] font-mono font-bold text-white/95 tracking-tight shadow-sm"
+                              className="bg-primary px-2.5 py-1 rounded-2xl text-[10px] font-mono font-bold text-white/95 tracking-tight shadow-sm"
                             >
                               {department}
                             </span>

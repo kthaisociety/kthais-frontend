@@ -29,7 +29,7 @@ function ProjectCard({ project }: { project: ExtendedProjectInput }) {
 
   const gradientColors = { from: "from-white/100", via: "via-white/90", to: "to-transparent" };
   const textColorClass = "text-secondary-black";
-  const shadowClass = "drop-shadow-sm";
+  const shadowClass = "";
 
   return (
     <Link href={`/projects/${project.id}`} className="block">

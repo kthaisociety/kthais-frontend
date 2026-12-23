@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Image from "next/image"
 import { Card } from "@/components/ui/card"
-import { ProgressiveBlur } from "@/components/ui/progressive-blur"
+import { isOptimizableImageUrl } from "@/lib/image"
 import { cn } from "@/lib/utils"
 
 interface ImageCardProps {
@@ -58,6 +58,13 @@ export function ImageCard({
     }
   }
 
+  const isDarkGradient = gradientColors.from.includes("black")
+  const rgb = isDarkGradient ? "0, 0, 0" : "255, 255, 255"
+  const unoptimized = !isOptimizableImageUrl(imgSrc)
+  const blurPct = Number.parseFloat(blurHeight) || 40
+  const blurMaskStart = Math.max(0, 100 - blurPct)
+  const blurMask = `linear-gradient(to bottom, rgba(0,0,0,0) ${blurMaskStart}%, rgba(0,0,0,1) 100%)`
+
   return (
     <Card
       className={cn(
@@ -66,35 +73,47 @@ export function ImageCard({
         className,
       )}
     >
-      {/* Background Image */}
-      <div className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-[1.02] will-change-transform">
+      {/* Background Image + static masked blur copy (avoids live per-frame backdrop-filter lag) */}
+      <div className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-[1.02]">
         <Image
           src={imgSrc}
           alt={alt}
           fill
           className="object-cover"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 420px"
+          quality={90}
           onError={handleError}
-          unoptimized
+          unoptimized={unoptimized}
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            maskImage: blurMask,
+            WebkitMaskImage: blurMask,
+          }}
+        >
+          <Image
+            src={imgSrc}
+            alt=""
+            fill
+            className="object-cover scale-[1.04] blur-[8px]"
+            sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 420px"
+            quality={90}
+            unoptimized={unoptimized}
+          />
+        </div>
       </div>
 
-      {/* Progressive Blur Overlay */}
-      <ProgressiveBlur
-        position="bottom"
-        height={blurHeight}
-        className="absolute left-0 right-0 bottom-0"
-      />
-
-      {/* Gradient overlay for better text readability */}
+      {/* Original gradient overlay for text readability */}
       <div
         className="absolute inset-0 pointer-events-none z-15"
         style={{
-          background: `linear-gradient(to bottom, 
-            ${gradientColors.from.includes("black") ? "rgba(0, 0, 0, 0)" : "rgba(255, 255, 255, 0)"} 0%, 
-            ${gradientColors.from.includes("black") ? "rgba(0, 0, 0, 0.1)" : "rgba(255, 255, 255, 0.1)"} 50%, 
-            ${gradientColors.from.includes("black") ? "rgba(0, 0, 0, 0.6)" : "rgba(255, 255, 255, 0.6)"} 80%, 
-            ${gradientColors.from.includes("black") ? "rgba(0, 0, 0, 0.8)" : "rgba(255, 255, 255, 0.8)"} 100%)`,
+          background: `linear-gradient(to bottom,
+            rgba(${rgb}, 0) 0%,
+            rgba(${rgb}, 0.1) 50%,
+            rgba(${rgb}, 0.6) 80%,
+            rgba(${rgb}, 0.8) 100%)`,
         }}
       />
 
@@ -104,7 +123,7 @@ export function ImageCard({
           {tags?.map((tag) => (
             <span
               key={tag}
-              className="px-3 py-1 text-xs font-medium rounded-full bg-primary backdrop-blur-sm text-white font-mono uppercase border"
+              className="px-3 py-1 text-xs font-medium rounded-full bg-primary text-white font-mono uppercase border"
             >
               {tag}
             </span>
@@ -118,6 +137,6 @@ export function ImageCard({
         {children}
       </div>
     </Card>
-  );
+  )
 }
 
