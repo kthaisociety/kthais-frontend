@@ -41,6 +41,7 @@ export function ImageCard({
 }: ImageCardProps) {
   const [imgSrc, setImgSrc] = useState(image)
   const [hasError, setHasError] = useState(false)
+  const [bypassOptimizer, setBypassOptimizer] = useState(false)
   const [prevImage, setPrevImage] = useState(image)
 
   // Re-sync from props when `image` changes, without a post-paint effect
@@ -49,18 +50,23 @@ export function ImageCard({
     setPrevImage(image)
     setImgSrc(image)
     setHasError(false)
+    setBypassOptimizer(false)
   }
 
+  const isDarkGradient = gradientColors.from.includes("black")
+  const rgb = isDarkGradient ? "0, 0, 0" : "255, 255, 255"
+  const unoptimized = bypassOptimizer || !isOptimizableImageUrl(imgSrc)
+
   const handleError = () => {
+    if (!unoptimized) {
+      setBypassOptimizer(true)
+      return
+    }
     if (fallbackImage && !hasError) {
       setImgSrc(fallbackImage)
       setHasError(true)
     }
   }
-
-  const isDarkGradient = gradientColors.from.includes("black")
-  const rgb = isDarkGradient ? "0, 0, 0" : "255, 255, 255"
-  const unoptimized = !isOptimizableImageUrl(imgSrc)
   const blurPct = Number.parseFloat(blurHeight) || 40
   const blurMaskStart = Math.max(0, 100 - blurPct)
   const blurMask = `linear-gradient(to bottom, rgba(0,0,0,0) ${blurMaskStart}%, rgba(0,0,0,1) 100%)`

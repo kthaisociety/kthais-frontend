@@ -30,7 +30,16 @@ export function isOptimizableImageUrl(url: string | null | undefined): boolean {
 
     const host = parsed.hostname.toLowerCase();
     if (host === "kthais.com" || host.endsWith(".kthais.com")) {
-      return parsed.pathname.startsWith("/api/v1/");
+      const path = parsed.pathname.toLowerCase();
+      // Extensionless logo endpoints accept SVG uploads, which /_next/image
+      // rejects by Content-Type when dangerouslyAllowSVG is disabled.
+      if (
+        path === "/api/v1/company/logo" ||
+        (path.startsWith("/api/v1/sponsors/") && path.endsWith("/logo"))
+      ) {
+        return false;
+      }
+      return path.startsWith("/api/v1/");
     }
 
     return ALLOWED_REMOTE_HOSTS.has(host);

@@ -12,7 +12,6 @@ import type { SmallJobListing } from "@/hooks/admin"
 import { JobCardSkeleton } from "@/components/jobs/job-card-skeleton"
 import { API_URL } from "@/config"
 import { NIL_UUID } from "@/lib/constants/companies"
-import { isOptimizableImageUrl } from "@/lib/image"
 
 function JobCard({ job }: { job: SmallJobListing & { companyLogo?: string | null } }) {
   const gradientColors = {
@@ -63,7 +62,7 @@ function JobCard({ job }: { job: SmallJobListing & { companyLogo?: string | null
               width={32}
               height={32}
               className="rounded object-contain bg-white border border-gray-200/50 shadow-sm"
-              unoptimized={!isOptimizableImageUrl(job.companyLogo)}
+              unoptimized
             />
           ) : (
             <div className="h-8 w-8 rounded bg-white/70 border border-gray-200/50 shadow-sm flex items-center justify-center text-xs font-bold text-black">
