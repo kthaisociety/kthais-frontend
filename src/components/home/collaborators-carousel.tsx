@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import AutoScroll from "embla-carousel-auto-scroll"
+import { isOptimizableImageUrl } from "@/lib/image"
 
 import {
   Carousel,
@@ -69,8 +70,9 @@ export function CollaboratorsCarousel() {
                       alt={collaborator.name}
                       width={160}
                       height={64}
+                      quality={90}
                       className="h-full w-full object-contain"
-                      unoptimized
+                      unoptimized={!isOptimizableImageUrl(collaborator.image)}
                     />
                   </div>
                 </CarouselItem>
