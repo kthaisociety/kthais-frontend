@@ -68,7 +68,14 @@ export async function GET() {
     // an event id needs the latter, not the former.
     const events: LumaEvent[] = data.entries.map((entry) => entry.event);
 
-    return NextResponse.json({ events });
+    return NextResponse.json(
+      { events },
+      {
+        headers: {
+          "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+        },
+      },
+    );
   } catch (error) {
     console.error("Error fetching events:", error);
     return NextResponse.json(

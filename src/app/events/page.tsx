@@ -19,20 +19,18 @@ import type { LumaEvent } from "@/app/api/events/route";
 
 type EventFilter = "all" | "upcoming" | "past";
 
+const EVENT_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
 function EventCard({ event }: { event: LumaEvent }) {
   const router = useRouter();
   const startDate = event.start_at ? new Date(event.start_at) : null;
   const isPast = startDate ? startDate < new Date() : false;
-
-  const formatDate = (date: Date) => {
-    return new Intl.DateTimeFormat("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    }).format(date);
-  };
 
   const handleCardClick = () => {
     router.push(`/events/${event.api_id}`);
@@ -53,16 +51,16 @@ function EventCard({ event }: { event: LumaEvent }) {
         tags={isPast ? ["past"] : undefined}
       >
         {/* Title */}
-        <h3 className="text-2xl font-base text-secondary-black mb-3 drop-shadow-lg tracking-tight truncate">
+        <h3 className="text-2xl font-base text-secondary-black mb-3 tracking-tight truncate">
           {event.name}
         </h3>
 
         {/* Date */}
         <div className="flex flex-col gap-2">
           {startDate && (
-            <div className="flex items-center gap-2 text-sm text-black/90 drop-shadow-md font-mono">
+            <div className="flex items-center gap-2 text-sm text-black/90 font-mono">
               <Calendar className="h-4 w-4" />
-              <span>{formatDate(startDate)}</span>
+              <span>{EVENT_DATE_FORMATTER.format(startDate)}</span>
             </div>
           )}
         </div>
