@@ -49,6 +49,19 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Cache static videos (e.g. /videos/kth-spin.mp4) for 1 day + 7d SWR
+        // instead of Next's default max-age=0. Trade-off: overwriting a video
+        // in place may take up to 24h to refresh for returning visitors;
+        // rename the file (e.g. kth-spin-v2.mp4) if an immediate swap is needed.
+        source: "/videos/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
     ];
   },
   async rewrites() {
