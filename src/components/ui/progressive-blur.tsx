@@ -4,6 +4,8 @@ import React, { useMemo } from "react"
 
 import { cn } from "@/lib/utils"
 
+const DEFAULT_BLUR_LEVELS = [2, 8]
+
 export interface ProgressiveBlurProps {
   className?: string
   height?: string
@@ -16,10 +18,8 @@ export function ProgressiveBlur({
   className,
   height = "30%",
   position = "bottom",
-  blurLevels = [1, 3, 6, 8],
+  blurLevels = DEFAULT_BLUR_LEVELS,
 }: ProgressiveBlurProps) {
-  // Optimized: Reduced from 8 layers to 4 layers for better performance
-  // Memoize gradient calculations to avoid recalculation
   const gradients = useMemo(() => {
     const layers = blurLevels.length
     const step = 100 / layers
@@ -58,9 +58,6 @@ export function ProgressiveBlur({
       )}
       style={{
         height: position === "both" ? "100%" : height,
-        // GPU acceleration hints
-        transform: "translateZ(0)",
-        willChange: "transform",
         contain: "layout style paint",
       }}
     >
@@ -74,10 +71,6 @@ export function ProgressiveBlur({
             WebkitBackdropFilter: `blur(${blur}px)`,
             maskImage: maskGradient,
             WebkitMaskImage: maskGradient,
-            // GPU acceleration hints
-            transform: "translateZ(0)",
-            willChange: "backdrop-filter",
-            // Limit repaints
             contain: "layout style paint",
           }}
         />

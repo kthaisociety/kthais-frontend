@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FooterVideo } from "@/components/footer-video";
 
 interface FooterLink {
   label: string;
@@ -74,18 +75,7 @@ export function Footer() {
          </div>
 
           <div className="space-y-4">
-            
-            <div className="absolute left-1/2 -bottom-20 md:top-20 -translate-x-1/2 max-h-[1500px] w-full md:w-auto aspect-square rounded-lg overflow-hidden opacity-30 bg-muted pointer-events-none -z-1 ">
-              <video
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="w-full h-full object-cover scale-160 brightness-101 saturate-0 "
-              >
-                <source src="/videos/kth-spin.mp4" type="video/mp4" />
-              </video>
-            </div>
+            <FooterVideo />
           </div>
 
         {/* Bottom Bar */}
