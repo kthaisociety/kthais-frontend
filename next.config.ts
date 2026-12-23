@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   images: {
+    // Keep remotePatterns aligned with src/lib/image.ts.
+    qualities: [75, 90],
+    maximumDiskCacheSize: 256_000_000,
+    maximumResponseBody: 15_000_000,
     remotePatterns: [
       {
         protocol: "https",
@@ -19,6 +23,14 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "kthais.com",
+        port: "",
+        pathname: "/api/v1/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**.kthais.com",
+        port: "",
+        pathname: "/api/v1/**",
       },
     ],
   },

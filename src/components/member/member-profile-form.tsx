@@ -21,6 +21,7 @@ import { ProgrammeSelect } from "@/components/member/programme-select";
 import { useMemberProfile, useUpdateMemberProfile } from "@/hooks/member";
 import { useAddMyTeamEntry, useRemoveMyTeamEntry } from "@/hooks/team";
 import { API_URL } from "@/config";
+import { compressProfileImage } from "@/lib/compress-image";
 import { loadTouches, saveTouches, type ProfileSong, type ProfileTouches } from "@/lib/profile-touches";
 import { SongSearch } from "@/components/member/song-search";
 import { ACADEMIC_YEARS } from "@/lib/academic-years";
@@ -344,14 +345,16 @@ export function MemberProfileForm() {
     e.target.value = "";
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (ev) => setPicturePreview(ev.target?.result as string);
-    reader.readAsDataURL(file);
-
     setIsUploadingPicture(true);
     try {
+      const prepared = await compressProfileImage(file);
+
+      const reader = new FileReader();
+      reader.onload = (ev) => setPicturePreview(ev.target?.result as string);
+      reader.readAsDataURL(prepared);
+
       const uploadFormData = new FormData();
-      uploadFormData.append("picture", file);
+      uploadFormData.append("picture", prepared);
 
       const res = await fetch(`${API_URL}/profile/picture`, {
         method: "POST",

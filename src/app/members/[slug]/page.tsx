@@ -16,6 +16,7 @@ import { useUpdateMemberProfile } from "@/hooks/member";
 import { MemberProjectSelection } from "@/components/member/member-project-selection";
 import { SongSearch } from "@/components/member/song-search";
 import { API_URL } from "@/config";
+import { compressProfileImage } from "@/lib/compress-image";
 import { useAuth } from "@/lib/providers/auth-provider/authProvider";
 import { EMPTY_TOUCHES, loadPreviewDraft, loadTouches, savePreviewDraft, saveTouches, songFromFields, spotifyUrlFrom, type PreviewDraft, type ProfileSong, type ProfileTouches } from "@/lib/profile-touches";
 import { Input } from "@/components/ui/input";
@@ -599,8 +600,9 @@ export default function MemberPage({ params }: { params: Promise<{ slug: string 
   async function uploadPicture(file: File) {
     setUploadingPicture(true);
     try {
+      const prepared = await compressProfileImage(file);
       const body = new FormData();
-      body.append("picture", file);
+      body.append("picture", prepared);
       const res = await fetch(`${API_URL}/profile/picture`, {
         method: "POST",
         credentials: "include",
