@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { API_BASE, API_URL } from "@/config";
+import { getOptimizedImageSrc } from "@/lib/image";
 
 
 export type BackendMemberResponse = {
@@ -77,6 +78,21 @@ export function transformProjectData(
       return `${API_BASE}${url}`;
     }
     return url;
+  };
+
+  const normalizeAvatarUrl = (value?: string): string => {
+    if (!value) return "";
+    if (value.startsWith("http://") || value.startsWith("https://")) {
+      return getOptimizedImageSrc(value, 96, 75);
+    }
+    if (value.startsWith("/api/v1/")) {
+      return getOptimizedImageSrc(`${API_BASE}${value}`, 96, 75);
+    }
+    return getOptimizedImageSrc(
+      `${API_URL}/profile/picture?id=${encodeURIComponent(value)}`,
+      96,
+      75,
+    );
   };
 
   const safeJsonParse = <T>(jsonString: string, fallback: T): T => {
@@ -168,7 +184,7 @@ export function transformProjectData(
         email: member.email || "",
         role: member.role || "Contributor",
         team: member.department || "Core Team",
-        avatar: member.profile_picture || "",
+        avatar: normalizeAvatarUrl(member.profile_picture),
       };
     }),
 

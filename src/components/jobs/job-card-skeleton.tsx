@@ -1,6 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card } from "@/components/ui/card"
-import { ProgressiveBlur } from "@/components/ui/progressive-blur"
 
 export function JobCardSkeleton() {
   return (
@@ -9,12 +8,6 @@ export function JobCardSkeleton() {
       <div className="absolute inset-0">
         <Skeleton className="h-full w-full" />
       </div>
-
-      <ProgressiveBlur
-        position="bottom"
-        height="70%"
-        className="absolute left-0 right-0 bottom-0"
-      />
 
       <div
         className="absolute inset-0 pointer-events-none z-15"

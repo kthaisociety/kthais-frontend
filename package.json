@@ -65,6 +65,7 @@
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
     "shadcn": "^4.21.0",
+    "sharp": "^0.35.4",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
     "tailwindcss-animate": "^1.0.7",
@@ -88,7 +89,6 @@
     "eslint-plugin-compat": "^7.0.2",
     "eslint-plugin-eslint-comments": "^3.2.0",
     "postcss": "^8",
-    "sharp": "^0.35.4",
     "tailwindcss": "^4.3.3",
     "typescript": "5.9.3"
   },

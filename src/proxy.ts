@@ -38,8 +38,12 @@ export async function proxy(req: NextRequest) {
 
   const isDashboard = pathname.startsWith("/member/dashboard");
   const isAdmin = pathname.startsWith("/member/admin");
-  // Admins only while the partners page is being worked on.
-  const isPartners = pathname === "/partners" || pathname.startsWith("/partners/");
+  // Admins only while the partners page is being worked on; allow static logo
+  // assets in public/partners/* used by the public homepage carousel.
+  const isPartnerAsset = /\.(png|jpe?g|webp|svg|gif|ico|avif)$/i.test(pathname);
+  const isPartners =
+    !isPartnerAsset &&
+    (pathname === "/partners" || pathname.startsWith("/partners/"));
 
   if (!isDashboard && !isAdmin && !isPartners) {
     return NextResponse.next();

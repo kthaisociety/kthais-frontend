@@ -1,21 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card } from "@/components/ui/card"
-import { ProgressiveBlur } from "@/components/ui/progressive-blur"
 
 export function EventCardSkeleton() {
   return (
     <Card className="group relative overflow-hidden cursor-pointer w-full aspect-[22/25]">
       {/* Background Image Skeleton */}
-      <div className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-[1.02] will-change-transform">
+      <div className="absolute inset-0">
         <Skeleton className="h-full w-full" />
       </div>
-
-      {/* Progressive Blur Overlay */}
-      <ProgressiveBlur
-        position="bottom"
-        height="50%"
-        className="absolute left-0 right-0 bottom-0"
-      />
 
       {/* Gradient overlay for better text readability */}
       <div

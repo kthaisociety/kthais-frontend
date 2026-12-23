@@ -9,7 +9,7 @@ import { ImageCard } from "@/components/ui/image-card"
 import { useJobs } from "@/hooks/admin"
 import { useCompanies } from "@/hooks/admin"
 import type { SmallJobListing } from "@/hooks/admin"
-import { JobsSkeleton } from "@/components/jobs/job-card-skeleton"
+import { JobCardSkeleton } from "@/components/jobs/job-card-skeleton"
 import { API_URL } from "@/config"
 import { NIL_UUID } from "@/lib/constants/companies"
 
@@ -50,7 +50,7 @@ function JobCard({ job }: { job: SmallJobListing & { companyLogo?: string | null
         gradientColors={gradientColors}
         tags={tags}
       >
-        <h3 className="text-2xl font-base mb-2 drop-shadow-lg tracking-tight text-black">
+        <h3 className="text-2xl font-base mb-2 tracking-tight text-black">
           {job.title}
         </h3>
 
@@ -69,7 +69,7 @@ function JobCard({ job }: { job: SmallJobListing & { companyLogo?: string | null
               {(job.company || "C")[0].toUpperCase()}
             </div>
           )}
-          <p className="text-base drop-shadow-lg font-mono text-black">
+          <p className="text-base font-mono text-black">
             {job.company}
           </p>
         </div>
@@ -120,7 +120,9 @@ export function JobsPreview() {
       {/* Jobs Grid */}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <JobsSkeleton />
+          <JobCardSkeleton />
+          <JobCardSkeleton />
+          <JobCardSkeleton />
         </div>
       ) : previewJobs.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

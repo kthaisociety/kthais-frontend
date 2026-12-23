@@ -17,6 +17,7 @@ import {
 import { useTeamMembers, type TeamMember } from "@/hooks/team";
 import { API_URL } from "@/config";
 import { ACADEMIC_YEARS, DEFAULT_ACADEMIC_YEAR } from "@/lib/academic-years";
+import { isOptimizableImageUrl } from "@/lib/image";
 
 // Fine monochrome noise, tiled over team photos as film grain.
 const PHOTO_GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
@@ -390,9 +391,10 @@ export default function AboutPage() {
                               src={pictureUrl}
                               alt={`${member.firstName} ${member.lastName}`}
                               fill
-                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                              sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 420px"
+                              quality={90}
                               className="object-cover"
-                              unoptimized
+                              unoptimized={!isOptimizableImageUrl(pictureUrl)}
                             />
                             {/* Film grain: SVG noise blended over the photo. */}
                             <div
@@ -410,7 +412,7 @@ export default function AboutPage() {
                           {member.departments.map((department) => (
                             <span
                               key={`${member.profileId}-${department}`}
-                              className="bg-primary backdrop-blur-sm px-2.5 py-1 rounded-2xl text-[10px] font-mono font-bold text-white/95 tracking-tight shadow-sm"
+                              className="bg-primary px-2.5 py-1 rounded-2xl text-[10px] font-mono font-bold text-white/95 tracking-tight shadow-sm"
                             >
                               {department}
                             </span>
